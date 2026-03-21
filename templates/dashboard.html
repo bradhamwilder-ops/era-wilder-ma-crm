@@ -3,7 +3,7 @@
 {% block page_title %}Dashboard{% endblock %}
 
 {% block content %}
-<!-- Stat Cards -->
+<!-- ── Stat Cards ─────────────────────────────────────────────────────── -->
 <div class="row g-3 mb-4">
   <div class="col-6 col-md-3">
     <div class="stat-card stat-navy">
@@ -35,6 +35,7 @@
   </div>
 </div>
 
+<!-- ── Pipeline + Recent Activity ────────────────────────────────────── -->
 <div class="row g-4">
   <!-- Campaign Pipeline -->
   <div class="col-lg-7">
@@ -115,8 +116,53 @@
   </div>
 </div>
 
-<!-- Quick Actions -->
-<div class="row g-3 mt-2">
+<!-- ── M&A News Monitor ───────────────────────────────────────────────── -->
+<div class="row g-4 mt-1">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold">
+          <i class="bi bi-newspaper me-2 text-era-navy"></i>
+          M&A Market Intelligence
+          <span class="badge bg-light text-muted ms-2" style="font-size:10px">SC / GA Real Estate News</span>
+        </h6>
+        <a href="https://news.google.com/search?q=real+estate+brokerage+merger+acquisition+%22South+Carolina%22+OR+%22Georgia%22"
+           target="_blank" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-box-arrow-up-right me-1"></i>More News
+        </a>
+      </div>
+      <div class="card-body">
+        {% if ma_news %}
+        <div class="row g-3">
+          {% for item in ma_news %}
+          <div class="col-md-6 col-xl-4">
+            <div class="ma-news-card">
+              <a href="{{ item.link }}" target="_blank" class="ma-news-title">{{ item.title }}</a>
+              <div class="ma-news-meta">
+                <i class="bi bi-broadcast me-1"></i>{{ item.source }}
+                {% if item.published %}<span class="ms-2">{{ item.published }}</span>{% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center text-muted py-3">
+          <i class="bi bi-newspaper fs-2 d-block mb-2 opacity-25"></i>
+          <p class="small mb-0">No M&A news loaded yet. News refreshes hourly.</p>
+          <a href="https://news.google.com/search?q=real+estate+brokerage+merger+acquisition+%22South+Carolina%22"
+             target="_blank" class="btn btn-sm btn-outline-secondary mt-2">
+            Search Google News
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Actions ──────────────────────────────────────────────────── -->
+<div class="row g-3 mt-1">
   <div class="col-12">
     <div class="card shadow-sm">
       <div class="card-body d-flex gap-2 flex-wrap">
@@ -132,6 +178,11 @@
         <a href="{{ url_for('prospects', month=0) }}" class="btn btn-outline-secondary">
           <i class="bi bi-hourglass me-1"></i>Not Started Yet
         </a>
+        {% if current_user.is_admin %}
+        <a href="{{ url_for('settings') }}" class="btn btn-outline-primary ms-auto">
+          <i class="bi bi-gear me-1"></i>CRM Settings
+        </a>
+        {% endif %}
       </div>
     </div>
   </div>
