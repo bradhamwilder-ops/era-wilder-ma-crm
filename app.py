@@ -724,11 +724,23 @@ def seed_prospects():
         db.session.add(Prospect(created_by=admin.id, **d))
     db.session.commit()
 
+def ensure_admin():
+    """Promote the owner email to admin automatically if they exist."""
+    try:
+        owner = User.query.filter_by(email='bradham.wilder@gmail.com').first()
+        if owner and owner.role != 'admin':
+            owner.role = 'admin'
+            db.session.commit()
+            print(f"Auto-promoted {owner.email} to admin.")
+    except Exception as e:
+        print(f"ensure_admin warning: {e}")
+
 def init_db():
     try:
         db.create_all()
         seed_prospects()
         get_settings()  # ensure settings row exists
+        ensure_admin()  # make sure owner account is always admin
     except Exception as e:
         print(f"DB init warning: {e}")
 
