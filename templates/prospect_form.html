@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Prospect — ERA Wilder CRM{% endblock %}
+{% block page_title %}{{ action }} Prospect{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-10">
+    <div class="card shadow-sm">
+      <div class="card-header bg-era-navy text-white">
+        <h5 class="mb-0">
+          <i class="bi bi-building me-2"></i>
+          {% if action == 'Add' %}Add New Prospect{% else %}Edit: {{ prospect.company_name }}{% endif %}
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <!-- Section: Company Info -->
+          <div class="form-section-header">
+            <i class="bi bi-building me-2"></i>Company Information
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Company Name <span class="text-danger">*</span></label>
+              <input type="text" name="company_name" class="form-control" required
+                     value="{{ prospect.company_name if prospect else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Market / City</label>
+              <input type="text" name="market_city" class="form-control"
+                     placeholder="e.g. Columbia, SC"
+                     value="{{ prospect.market_city if prospect else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Business Type</label>
+              <select name="biz_type" class="form-select">
+                {% for t in ['Residential Brokerage','Property Management','Both'] %}
+                  <option value="{{ t }}" {% if prospect and prospect.biz_type == t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Year Established</label>
+              <input type="text" name="year_est" class="form-control" placeholder="e.g. 1995"
+                     value="{{ prospect.year_est if prospect else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Approx. # Agents</label>
+              <input type="text" name="approx_agents" class="form-control" placeholder="e.g. 25"
+                     value="{{ prospect.approx_agents if prospect else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Website</label>
+              <input type="text" name="website" class="form-control" placeholder="example.com"
+                     value="{{ prospect.website if prospect else '' }}">
+            </div>
+          </div>
+
+          <!-- Section: Owner / Contact Info -->
+          <div class="form-section-header">
+            <i class="bi bi-person me-2"></i>Owner & Contact Information
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Owner / Principal Name</label>
+              <input type="text" name="owner_name" class="form-control"
+                     value="{{ prospect.owner_name if prospect else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Title</label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Owner, Broker-in-Charge"
+                     value="{{ prospect.title if prospect else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Office Phone</label>
+              <input type="text" name="phone_office" class="form-control" placeholder="(803) 000-0000"
+                     value="{{ prospect.phone_office if prospect else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mobile Phone</label>
+              <input type="text" name="phone_mobile" class="form-control" placeholder="(803) 000-0000"
+                     value="{{ prospect.phone_mobile if prospect else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Email</label>
+              <input type="email" name="email" class="form-control"
+                     value="{{ prospect.email if prospect else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-linkedin text-primary me-1"></i>LinkedIn URL</label>
+              <input type="text" name="linkedin_url" class="form-control"
+                     placeholder="linkedin.com/in/username"
+                     value="{{ prospect.linkedin_url if prospect else '' }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold"><i class="bi bi-facebook me-1" style="color:#1877F2"></i>Facebook URL</label>
+              <input type="text" name="facebook_url" class="form-control"
+                     placeholder="facebook.com/pagename"
+                     value="{{ prospect.facebook_url if prospect else '' }}">
+            </div>
+          </div>
+
+          <!-- Section: Campaign Settings -->
+          <div class="form-section-header">
+            <i class="bi bi-bar-chart-steps me-2"></i>Campaign Settings
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Priority</label>
+              <select name="priority" class="form-select">
+                {% for p2 in ['High','Medium','Low'] %}
+                  <option value="{{ p2 }}" {% if prospect and prospect.priority == p2 %}selected{% elif not prospect and p2 == 'Medium' %}selected{% endif %}>{{ p2 }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Campaign Status</label>
+              <select name="campaign_status" class="form-select">
+                {% for s in ['Active','Paused','Passed','In Negotiation','Acquired'] %}
+                  <option value="{{ s }}" {% if prospect and prospect.campaign_status == s %}selected{% elif not prospect and s == 'Active' %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Current Campaign Month</label>
+              <select name="current_month" class="form-select">
+                <option value="0" {% if not prospect or prospect.current_month == 0 %}selected{% endif %}>Not Started</option>
+                {% for m in range(1,13) %}
+                  <option value="{{ m }}" {% if prospect and prospect.current_month == m %}selected{% endif %}>Month {{ m }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Notes</label>
+              <textarea name="notes" class="form-control" rows="3"
+                        placeholder="Any additional notes about this prospect...">{{ prospect.notes if prospect else '' }}</textarea>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-era-navy px-4">
+              <i class="bi bi-check-lg me-1"></i>{{ action }} Prospect
+            </button>
+            {% if prospect %}
+            <a href="{{ url_for('prospect_detail', pid=prospect.id) }}" class="btn btn-outline-secondary">Cancel</a>
+            {% else %}
+            <a href="{{ url_for('prospects') }}" class="btn btn-outline-secondary">Cancel</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}User Management — ERA Wilder CRM{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0">Manage who has access to the ERA Wilder M&A CRM.</p>
+  <a href="{{ url_for('register') }}" class="btn btn-era-navy">
+    <i class="bi bi-person-plus me-1"></i>Add User
+  </a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-era-navy">
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr {% if not u.is_active %}class="table-secondary opacity-60"{% endif %}>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="user-avatar">{{ u.name[0] }}</div>
+              <span class="fw-semibold">{{ u.name }}</span>
+              {% if u.id == current_user.id %}
+                <span class="badge bg-light text-dark">You</span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="text-muted">{{ u.email }}</td>
+          <td>
+            {% if u.id != current_user.id %}
+            <form method="POST" action="{{ url_for('change_role', uid=u.id) }}" class="d-inline">
+              <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="user" {% if u.role == 'user' %}selected{% endif %}>User</option>
+                <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
+              </select>
+            </form>
+            {% else %}
+            <span class="badge bg-era-navy">{{ u.role|capitalize }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge {% if u.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+              {{ 'Active' if u.is_active else 'Inactive' }}
+            </span>
+          </td>
+          <td class="text-muted small">{{ u.created_at.strftime('%b %d, %Y') }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              {% if u.id != current_user.id %}
+              <form method="POST" action="{{ url_for('toggle_user', uid=u.id) }}">
+                <button class="btn btn-sm {% if u.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                        title="{{ 'Deactivate' if u.is_active else 'Activate' }}">
+                  <i class="bi bi-{% if u.is_active %}pause{% else %}play{% endif %}-circle"></i>
+                  {{ 'Deactivate' if u.is_active else 'Activate' }}
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('delete_user', uid=u.id) }}"
+                    onsubmit="return confirm('Delete {{ u.name }}? This cannot be undone.')">
+                <button class="btn btn-sm btn-outline-danger" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="alert alert-info mt-4">
+  <i class="bi bi-info-circle me-2"></i>
+  <strong>Role Permissions:</strong>
+  Users can view prospects and log activities.
+  Admins can also delete prospects, manage users, and add new accounts.
+</div>
+{% endblock %}

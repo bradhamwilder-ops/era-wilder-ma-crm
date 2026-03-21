@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ERA Wilder M&A CRM{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- Sidebar -->
+<div class="d-flex" id="wrapper">
+  <div id="sidebar-wrapper">
+    <div class="sidebar-brand">
+      <div class="brand-logo">ERA</div>
+      <div class="brand-text">Wilder Realty</div>
+      <div class="brand-sub">M&A CRM</div>
+    </div>
+    <hr class="sidebar-divider">
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a href="{{ url_for('prospects') }}" class="sidebar-link {% if 'prospect' in request.endpoint %}active{% endif %}">
+        <i class="bi bi-building"></i> Prospects
+      </a>
+      <a href="{{ url_for('add_prospect') }}" class="sidebar-link {% if request.endpoint == 'add_prospect' %}active{% endif %}">
+        <i class="bi bi-plus-circle"></i> Add Prospect
+      </a>
+      {% if current_user.is_admin %}
+      <hr class="sidebar-divider">
+      <div class="sidebar-section-label">Admin</div>
+      <a href="{{ url_for('admin_users') }}" class="sidebar-link {% if 'admin' in request.endpoint %}active{% endif %}">
+        <i class="bi bi-people"></i> Users
+      </a>
+      <a href="{{ url_for('register') }}" class="sidebar-link">
+        <i class="bi bi-person-plus"></i> Add User
+      </a>
+      {% endif %}
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <i class="bi bi-person-circle"></i>
+        <div>
+          <div class="user-name">{{ current_user.name }}</div>
+          <div class="user-role">{{ current_user.role|capitalize }}</div>
+        </div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-light btn-sm w-100 mt-2">
+        <i class="bi bi-box-arrow-right"></i> Sign Out
+      </a>
+    </div>
+  </div>
+
+  <!-- Page Content -->
+  <div id="page-content-wrapper">
+    <!-- Top Bar -->
+    <nav class="topbar">
+      <button class="btn btn-sm sidebar-toggle" id="sidebarToggle">
+        <i class="bi bi-list"></i>
+      </button>
+      <span class="topbar-title">{% block page_title %}{% endblock %}</span>
+      <div class="topbar-right">
+        <span class="badge bg-era-gold text-dark">{{ current_user.role|upper }}</span>
+      </div>
+    </nav>
+
+    <div class="main-content">
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+{% else %}
+  {% block auth_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+    document.getElementById('wrapper').classList.toggle('sidebar-collapsed');
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

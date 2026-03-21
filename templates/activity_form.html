@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Log Activity — {{ p.company_name }}{% endblock %}
+{% block page_title %}Log Activity — {{ p.company_name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-era-navy text-white">
+        <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Log Outreach Activity</h5>
+        <small class="opacity-75">{{ p.company_name }} · Current Stage: Month {{ p.current_month }}</small>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Activity Type</label>
+              <select name="activity_type" class="form-select form-select-lg">
+                {% for t in ['Email','Phone Call','LinkedIn DM','Facebook DM','Meeting','Note'] %}
+                  <option value="{{ t }}">{{ t }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Campaign Month</label>
+              <select name="month_number" class="form-select form-select-lg">
+                <option value="">— Select —</option>
+                {% for m in range(1,13) %}
+                  <option value="{{ m }}" {% if m == p.current_month + 1 %}selected{% endif %}>
+                    Month {{ m }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Date</label>
+              <input type="date" name="activity_date" class="form-control form-control-lg"
+                     value="{{ today }}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Subject / Summary</label>
+              <input type="text" name="subject" class="form-control"
+                     placeholder="e.g. Month 1 intro email sent / Left voicemail">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Outcome</label>
+              <select name="outcome" class="form-select">
+                <option value="">— Select outcome —</option>
+                {% for o in ['Sent','No Response','Responded Positively','Responded Negatively','Meeting Booked','Call Scheduled','Declined'] %}
+                  <option value="{{ o }}">{{ o }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Notes / Details</label>
+              <textarea name="notes" class="form-control" rows="4"
+                        placeholder="What happened? Any key details from the conversation, response, etc..."></textarea>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-era-navy px-4">
+              <i class="bi bi-check-lg me-1"></i>Save Activity
+            </button>
+            <a href="{{ url_for('prospect_detail', pid=p.id) }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

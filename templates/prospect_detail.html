@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block title %}{{ p.company_name }} — ERA Wilder CRM{% endblock %}
+{% block page_title %}{{ p.company_name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Left: Prospect Info -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-era-navy text-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold">{{ p.company_name }}</h6>
+        <span class="badge {% if p.biz_type == 'Residential Brokerage' %}bg-info{% elif p.biz_type == 'Property Management' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+          {{ p.biz_type or 'Unknown' }}
+        </span>
+      </div>
+      <div class="card-body">
+        <!-- Status + Priority -->
+        <div class="d-flex gap-2 mb-3">
+          <span class="badge status-badge status-{{ p.campaign_status|lower|replace(' ','-') }} fs-6">
+            {{ p.campaign_status }}
+          </span>
+          <span class="badge priority-badge priority-{{ p.priority|lower }} fs-6">
+            {{ p.priority }} Priority
+          </span>
+        </div>
+
+        <!-- Campaign Stage -->
+        <div class="mb-3">
+          <small class="text-muted d-block mb-1">Campaign Progress</small>
+          {% if p.current_month == 0 %}
+            <span class="text-muted">Not Started</span>
+          {% else %}
+            <div class="progress mb-1" style="height:10px">
+              <div class="progress-bar bg-era-navy" style="width:{{ p.current_month * 100 // 12 }}%"></div>
+            </div>
+            <small class="text-muted">Month {{ p.current_month }} of 12</small>
+          {% endif %}
+        </div>
+
+        <hr>
+
+        <!-- Contact Info -->
+        <div class="contact-info">
+          {% if p.owner_name %}
+          <div class="info-row">
+            <i class="bi bi-person"></i>
+            <div>
+              <div class="fw-semibold">{{ p.owner_name }}</div>
+              <div class="text-muted small">{{ p.title or '' }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if p.market_city %}
+          <div class="info-row">
+            <i class="bi bi-geo-alt"></i>
+            <span>{{ p.market_city }}</span>
+          </div>
+          {% endif %}
+          {% if p.phone_office %}
+          <div class="info-row">
+            <i class="bi bi-telephone"></i>
+            <a href="tel:{{ p.phone_office }}">{{ p.phone_office }}</a>
+            <span class="text-muted small ms-1">Office</span>
+          </div>
+          {% endif %}
+          {% if p.phone_mobile %}
+          <div class="info-row">
+            <i class="bi bi-phone"></i>
+            <a href="tel:{{ p.phone_mobile }}">{{ p.phone_mobile }}</a>
+            <span class="text-muted small ms-1">Mobile</span>
+          </div>
+          {% endif %}
+          {% if p.email %}
+          <div class="info-row">
+            <i class="bi bi-envelope"></i>
+            <a href="mailto:{{ p.email }}">{{ p.email }}</a>
+          </div>
+          {% endif %}
+          {% if p.website %}
+          <div class="info-row">
+            <i class="bi bi-globe"></i>
+            <a href="https://{{ p.website }}" target="_blank">{{ p.website }}</a>
+          </div>
+          {% endif %}
+          {% if p.linkedin_url %}
+          <div class="info-row">
+            <i class="bi bi-linkedin text-primary"></i>
+            <a href="https://{{ p.linkedin_url }}" target="_blank" class="text-truncate">LinkedIn Profile</a>
+          </div>
+          {% endif %}
+          {% if p.facebook_url %}
+          <div class="info-row">
+            <i class="bi bi-facebook" style="color:#1877F2"></i>
+            <a href="https://{{ p.facebook_url }}" target="_blank">Facebook Page</a>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if p.year_est or p.approx_agents %}
+        <hr>
+        <div class="row text-center g-2">
+          {% if p.year_est %}
+          <div class="col">
+            <div class="fw-bold text-era-navy">{{ p.year_est }}</div>
+            <div class="text-muted small">Est.</div>
+          </div>
+          {% endif %}
+          {% if p.approx_agents %}
+          <div class="col">
+            <div class="fw-bold text-era-navy">{{ p.approx_agents }}</div>
+            <div class="text-muted small">Agents</div>
+          </div>
+          {% endif %}
+          <div class="col">
+            <div class="fw-bold text-era-navy">{{ p.activity_count }}</div>
+            <div class="text-muted small">Touches</div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if p.notes %}
+        <hr>
+        <div>
+          <small class="text-muted d-block mb-1 fw-semibold">Notes</small>
+          <p class="small mb-0">{{ p.notes }}</p>
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-footer d-flex gap-2">
+        <a href="{{ url_for('edit_prospect', pid=p.id) }}" class="btn btn-sm btn-outline-secondary flex-fill">
+          <i class="bi bi-pencil me-1"></i>Edit
+        </a>
+        <a href="{{ url_for('add_activity', pid=p.id) }}" class="btn btn-sm btn-era-navy flex-fill">
+          <i class="bi bi-plus-circle me-1"></i>Log Touch
+        </a>
+        {% if current_user.is_admin %}
+        <form method="POST" action="{{ url_for('delete_prospect', pid=p.id) }}"
+              onsubmit="return confirm('Delete {{ p.company_name }}? This cannot be undone.')">
+          <button class="btn btn-sm btn-outline-danger" title="Delete">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Activity Log -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-era-navy"></i>Activity Log
+          <span class="badge bg-secondary ms-1">{{ activities|length }}</span>
+        </h6>
+        <a href="{{ url_for('add_activity', pid=p.id) }}" class="btn btn-sm btn-era-navy">
+          <i class="bi bi-plus me-1"></i>Log Activity
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if activities %}
+        <div class="timeline-wrapper">
+          {% for act in activities %}
+          <div class="timeline-item">
+            <div class="timeline-icon-wrap">
+              <div class="timeline-icon tl-{{ act.activity_type|lower|replace(' ','-') }}">
+                {% if act.activity_type == 'Email' %}<i class="bi bi-envelope"></i>
+                {% elif act.activity_type == 'Phone Call' %}<i class="bi bi-telephone"></i>
+                {% elif act.activity_type == 'LinkedIn DM' %}<i class="bi bi-linkedin"></i>
+                {% elif act.activity_type == 'Facebook DM' %}<i class="bi bi-facebook"></i>
+                {% elif act.activity_type == 'Meeting' %}<i class="bi bi-calendar-check"></i>
+                {% else %}<i class="bi bi-sticky"></i>{% endif %}
+              </div>
+              <div class="timeline-line"></div>
+            </div>
+            <div class="timeline-content">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="fw-semibold">{{ act.activity_type }}</span>
+                  {% if act.month_number %}
+                    <span class="badge bg-light text-dark ms-1">Month {{ act.month_number }}</span>
+                  {% endif %}
+                  {% if act.outcome %}
+                    <span class="badge badge-outcome {{ act.outcome|lower|replace(' ','-') }} ms-1">
+                      {{ act.outcome }}
+                    </span>
+                  {% endif %}
+                </div>
+                <div class="d-flex gap-1 align-items-center">
+                  <small class="text-muted">{{ act.activity_date.strftime('%b %d, %Y') }}</small>
+                  {% if act.user_id == current_user.id or current_user.is_admin %}
+                  <form method="POST" action="{{ url_for('delete_activity', aid=act.id) }}"
+                        onsubmit="return confirm('Delete this activity?')">
+                    <button class="btn btn-xs btn-outline-danger ms-1" title="Delete">
+                      <i class="bi bi-x"></i>
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </div>
+              {% if act.subject %}
+              <div class="text-muted small mt-1"><strong>Subject:</strong> {{ act.subject }}</div>
+              {% endif %}
+              {% if act.notes %}
+              <div class="mt-1 small timeline-notes">{{ act.notes }}</div>
+              {% endif %}
+              <div class="text-muted small mt-1">
+                <i class="bi bi-person me-1"></i>{{ act.user.name }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center text-muted p-5">
+          <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+          <p>No activities logged yet for this prospect.</p>
+          <a href="{{ url_for('add_activity', pid=p.id) }}" class="btn btn-era-navy">
+            <i class="bi bi-plus-circle me-1"></i>Log First Touch
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

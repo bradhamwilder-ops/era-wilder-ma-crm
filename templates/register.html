@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{% if current_user.is_authenticated %}Add User{% else %}Create Account{% endif %} — ERA Wilder CRM{% endblock %}
+
+{% if current_user.is_authenticated %}
+{% block page_title %}{% if current_user.is_admin %}Add New User{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-era-navy text-white">
+        <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Create New User Account</h5>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="name" class="form-control" required placeholder="Jane Smith">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <input type="email" name="email" class="form-control" required placeholder="jane@erawilderrealty.com">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control" required minlength="6"
+                   placeholder="Minimum 6 characters">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Role</label>
+            <select name="role" class="form-select">
+              <option value="user">User — Can view & log activities</option>
+              <option value="admin">Admin — Full access including user management</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-era-navy">
+              <i class="bi bi-person-check me-1"></i>Create Account
+            </button>
+            <a href="{{ url_for('admin_users') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% else %}
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-brand-circle">ERA</div>
+      <div class="auth-brand-name">Wilder Realty</div>
+      <div class="auth-brand-sub">M&A Campaign CRM — First Setup</div>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} mb-3">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <p class="text-muted text-center small mb-3">
+      Create the first admin account to get started.
+    </p>
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Full Name</label>
+        <input type="text" name="name" class="form-control form-control-lg" required
+               placeholder="Bradham Wilder">
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Email</label>
+        <input type="email" name="email" class="form-control form-control-lg" required
+               placeholder="bradham.wilder@gmail.com">
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Password</label>
+        <input type="password" name="password" class="form-control form-control-lg"
+               required minlength="6" placeholder="Choose a secure password">
+      </div>
+      <button type="submit" class="btn btn-era-navy btn-lg w-100">
+        <i class="bi bi-rocket-takeoff me-2"></i>Create Admin Account
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% endif %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — ERA Wilder M&A CRM{% endblock %}
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-brand-circle">ERA</div>
+      <div class="auth-brand-name">Wilder Realty</div>
+      <div class="auth-brand-sub">M&A Campaign CRM</div>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} mb-3">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Email Address</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+          <input type="email" name="email" class="form-control form-control-lg"
+                 placeholder="your@email.com" required autofocus>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="form-label fw-semibold">Password</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock"></i></span>
+          <input type="password" name="password" class="form-control form-control-lg"
+                 placeholder="Password" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-era-navy btn-lg w-100">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </button>
+    </form>
+    <p class="text-center text-muted mt-3 small">
+      Don't have an account? Contact your ERA Wilder admin.
+    </p>
+  </div>
+</div>
+{% endblock %}

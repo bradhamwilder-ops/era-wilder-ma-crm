@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — ERA Wilder M&A CRM{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-navy">
+      <div class="stat-icon"><i class="bi bi-building"></i></div>
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-label">Total Prospects</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="bi bi-play-circle"></i></div>
+      <div class="stat-value">{{ active }}</div>
+      <div class="stat-label">Active Campaign</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-gold">
+      <div class="stat-icon"><i class="bi bi-handshake"></i></div>
+      <div class="stat-value">{{ in_neg }}</div>
+      <div class="stat-label">In Negotiation</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card stat-teal">
+      <div class="stat-icon"><i class="bi bi-trophy"></i></div>
+      <div class="stat-value">{{ acquired }}</div>
+      <div class="stat-label">Acquired</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Campaign Pipeline -->
+  <div class="col-lg-7">
+    <div class="card h-100 shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-bar-chart-steps me-2 text-era-navy"></i>Campaign Pipeline</h6>
+        <a href="{{ url_for('prospects') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+      </div>
+      <div class="card-body">
+        {% set stage_labels = {0: 'Not Started', 1: 'Month 1', 2: 'Month 2', 3: 'Month 3',
+           4: 'Month 4', 5: 'Month 5', 6: 'Month 6', 7: 'Month 7', 8: 'Month 8',
+           9: 'Month 9', 10: 'Month 10', 11: 'Month 11', 12: 'Month 12 ✓'} %}
+        {% for m in range(0, 13) %}
+          {% if stage_counts[m] > 0 %}
+          <div class="pipeline-row mb-2">
+            <div class="pipeline-label">
+              <a href="{{ url_for('prospects', month=m) }}" class="text-decoration-none text-dark">
+                {{ stage_labels[m] }}
+              </a>
+            </div>
+            <div class="pipeline-bar-wrap">
+              <div class="pipeline-bar {% if m == 0 %}bar-gray{% elif m <= 4 %}bar-navy{% elif m <= 8 %}bar-gold{% else %}bar-green{% endif %}"
+                   style="width: {{ [stage_counts[m] * 100 // [total, 1]|max, 8]|max }}%">
+              </div>
+            </div>
+            <div class="pipeline-count">{{ stage_counts[m] }}</div>
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="col-lg-5">
+    <div class="card h-100 shadow-sm">
+      <div class="card-header">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-era-navy"></i>Recent Activity</h6>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_acts %}
+        <ul class="activity-feed list-unstyled mb-0">
+          {% for act in recent_acts %}
+          <li class="activity-item">
+            <div class="activity-icon {{ act.activity_type|lower|replace(' ', '-') }}">
+              {% if act.activity_type == 'Email' %}<i class="bi bi-envelope"></i>
+              {% elif act.activity_type == 'Phone Call' %}<i class="bi bi-telephone"></i>
+              {% elif act.activity_type == 'LinkedIn DM' %}<i class="bi bi-linkedin"></i>
+              {% elif act.activity_type == 'Facebook DM' %}<i class="bi bi-facebook"></i>
+              {% elif act.activity_type == 'Meeting' %}<i class="bi bi-calendar-check"></i>
+              {% else %}<i class="bi bi-sticky"></i>{% endif %}
+            </div>
+            <div class="activity-body">
+              <div class="activity-title">
+                <a href="{{ url_for('prospect_detail', pid=act.prospect_id) }}">
+                  {{ act.prospect.company_name }}
+                </a>
+              </div>
+              <div class="activity-meta">
+                {{ act.activity_type }} · {{ act.activity_date.strftime('%b %d') }} · {{ act.user.name }}
+                {% if act.outcome %}
+                  · <span class="badge badge-outcome {{ act.outcome|lower|replace(' ', '-') }}">{{ act.outcome }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="text-center text-muted p-4">
+          <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+          No activity logged yet.<br>
+          <a href="{{ url_for('prospects') }}">Find a prospect</a> and log your first touch.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mt-2">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-body d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('add_prospect') }}" class="btn btn-era-navy">
+          <i class="bi bi-plus-circle me-1"></i>Add Prospect
+        </a>
+        <a href="{{ url_for('prospects', priority='High') }}" class="btn btn-outline-danger">
+          <i class="bi bi-exclamation-diamond me-1"></i>High Priority ({{ high_prio }})
+        </a>
+        <a href="{{ url_for('prospects', status='In Negotiation') }}" class="btn btn-outline-warning">
+          <i class="bi bi-handshake me-1"></i>In Negotiation
+        </a>
+        <a href="{{ url_for('prospects', month=0) }}" class="btn btn-outline-secondary">
+          <i class="bi bi-hourglass me-1"></i>Not Started Yet
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
